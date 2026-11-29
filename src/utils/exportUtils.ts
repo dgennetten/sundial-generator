@@ -35,6 +35,7 @@ function buildNetSVGForExport(options: ExportOptions, pageWidthMm: number, pageH
   );
 }
 import { isStaleChunkError, recoverFromStaleChunk } from './staleChunk';
+import { simplifyNorthPointTransform } from './northPointTransform';
 
 // Re-export types for backward compatibility
 export type { ExportFormat, PageSize } from '../types';
@@ -728,8 +729,9 @@ async function exportPDF(options: ExportOptions): Promise<void> {
 
 /**
  * Finds and processes the North Point (Compass Rose) in the SVG for PDF export.
- * This function simplifies the complex transform attribute to ensure it is rendered correctly.
- * @param svgEl The SVG element to process.
+ * svg2pdf.js can fail on the 4-part transform chain (and on rotate(cx,cy)).
+ * simplifyNorthPointTransform bakes the rose's 180° rotate into scale(-s) so
+ * N still agrees with the noon/north line and the rose actually paints in PDF.
  */
 function processNorthPointForPdf(svgEl: SVGSVGElement) {
   log.debug('Processing North Point for PDF export by simplifying its transform...');
@@ -739,28 +741,13 @@ function processNorthPointForPdf(svgEl: SVGSVGElement) {
 
   groupElements.forEach(groupEl => {
     const transform = groupEl.getAttribute('transform');
-    if (transform && transform.includes('translate') && transform.includes('scale') && transform.includes('-460.035')) {
-      log.debug('Found North Point group with transform:', transform);
-      northPointFound = true;
-
-      // This logic is borrowed from the successful PNG export
-      const translateMatch = transform.match(/translate\(([^)]+)\)/);
-      const scaleMatch = transform.match(/scale\(([^)]+)\)/);
-
-      if (translateMatch && scaleMatch) {
-        const [tx, ty] = translateMatch[1].split(',').map(s => parseFloat(s.trim()));
-        const scaleFactor = parseFloat(scaleMatch[1]);
-
-        // The original transform is a chain that svg2pdf.js cannot handle.
-        // We simplify it to a single translate and scale.
-        const finalTx = tx + (-460.035 * scaleFactor);
-        const finalTy = ty + (-600 * scaleFactor);
-        const newTransform = `translate(${finalTx}, ${finalTy}) scale(${scaleFactor})`;
-
-        log.debug('Simplified North Point transform to:', newTransform);
-        groupEl.setAttribute('transform', newTransform);
-      }
-    }
+    if (!transform) return;
+    const simplified = simplifyNorthPointTransform(transform);
+    if (!simplified) return;
+    log.debug('Found North Point group with transform:', transform);
+    northPointFound = true;
+    log.debug('Simplified North Point transform to:', simplified);
+    groupEl.setAttribute('transform', simplified);
   });
 
   if (!northPointFound) {
@@ -957,46 +944,14 @@ async function exportPNG(svgContainer: HTMLElement, options: ExportOptions): Pro
     const transform = groupEl.getAttribute('transform');
     if (transform) {
       // Special handling for NorthPoint (compass rose) transforms
-      // These have the pattern: translate(x, y) scale(s) translate(-460.035, -600) [rotate(180 460.035 600)]
+      // Pattern: translate(x, y) scale(s) translate(-460.035, -600) [rotate(...)]
+      // Same helper as PDF: bake rotate(180) into scale(-s) so N agrees with noon/north.
       if (transform.includes('translate') && transform.includes('scale') && transform.includes('-460.035')) {
-        log.debug('Found NorthPoint transform, attempting to fix for html2canvas:', transform);
-        
-        // Parse the transform components
-        const translateMatch1 = transform.match(/translate\(([^)]+)\)/);
-        const scaleMatch = transform.match(/scale\(([^)]+)\)/);
-        const rotateMatch = transform.match(/rotate\(180 460\.035 600\)/);
-        
-        if (translateMatch1 && scaleMatch) {
-          const [tx, ty] = translateMatch1[1].split(',').map(s => parseFloat(s.trim()));
-          const scaleFactor = parseFloat(scaleMatch[1]);
-          
-          log.debug('NorthPoint transform parsing:', {
-            originalTransform: transform,
-            tx, ty, scaleFactor,
-            rotateMatch: !!rotateMatch
-          });
-          
-          // The original transform chain is: translate(tx, ty) scale(s) translate(-460.035, -600) [rotate(180 460.035 600)]
-          // We need to apply the transforms in order to get the final position
-          
-          // After translate(tx, ty) scale(s), the coordinate system is scaled
-          // Then translate(-460.035, -600) moves by (-460.035 * s, -600 * s) in the original coordinate system
-          const finalTx = tx + (-460.035 * scaleFactor);
-          const finalTy = ty + (-600 * scaleFactor);
-          
-          let newTransform = `translate(${finalTx}, ${finalTy}) scale(${scaleFactor})`;
-          
-          // Add rotation if present - rotate around the NorthPoint center in the scaled coordinate system
-          if (rotateMatch) {
-            // The rotation center should be at the center of the NorthPoint after all transforms
-            newTransform += ` rotate(180 460.035 600)`;
-          }
-          
-          log.debug('Simplified NorthPoint transform:', {
-            finalTx, finalTy, scaleFactor,
-            newTransform
-          });
-          groupEl.setAttribute('transform', newTransform);
+        const simplified = simplifyNorthPointTransform(transform);
+        if (simplified) {
+          log.debug('Found NorthPoint transform, attempting to fix for html2canvas:', transform);
+          log.debug('Simplified NorthPoint transform:', simplified);
+          groupEl.setAttribute('transform', simplified);
         }
       }
       // Handle other complex transforms
