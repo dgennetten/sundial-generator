@@ -2,7 +2,7 @@
 // Basic mode: five simple steps to print a popup-with-brace dial. All dial state lives in
 // App; the Advanced cards stay mounted (hidden) so print, map and gallery work unchanged.
 import React, { useEffect, useState } from 'react';
-import { Map, Printer, Plus, X, Camera } from 'lucide-react';
+import { Map, Printer, Plus, X, Camera, Mail, BookOpen } from 'lucide-react';
 import GnomonAssemblyGuide from './GnomonAssemblyGuide';
 import { locations } from '../utils/presetLocations';
 import { basicStrings } from './basicTranslations';
@@ -218,11 +218,26 @@ const BasicPanel: React.FC<Props> = ({
           <button type="button" className="basic-link-btn" onClick={onOpenGallery}>
             <Camera size={14} /> {t.sharePhoto}
           </button>
-          <button type="button" className="basic-link-btn" onClick={onSwitchToAdvanced}>
-            {t.moreControl}
-          </button>
         </div>
       </Step>
+
+      {/* Optional, so unnumbered. The article opens in a new tab: Basic mode doesn't save the dial. */}
+      <section className="basic-step basic-further">
+        <h3 className="basic-step-title">
+          <Mail size={18} className="basic-further-icon" aria-hidden="true" />{t.goFurtherTitle}
+        </h3>
+        <div className="basic-step-body">
+          <p className="basic-further-text">{t.goFurtherBody}</p>
+          <div className="basic-further-actions">
+            <a className="basic-further-guide" href="/overview/" target="_blank" rel="noopener noreferrer">
+              <BookOpen size={16} aria-hidden="true" /> {t.overviewGuide}
+            </a>
+            <button type="button" className="basic-link-btn" onClick={onSwitchToAdvanced}>
+              {t.switchToAdvanced}
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

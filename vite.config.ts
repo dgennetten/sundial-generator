@@ -1,7 +1,38 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import fs from 'node:fs'
+import path from 'node:path'
 import { visualizer } from 'rollup-plugin-visualizer'
 import packageJson from './package.json'
+
+// Vite answers a folder URL such as /overview/ with the app's own index.html. The live server
+// (Apache) serves the folder's index.html instead, so do the same in dev and preview. That way
+// links to standalone pages in public/ (e.g. the /overview/ article) work locally too.
+function publicFolderIndex(): Plugin {
+  const handler = (root: string): Connect.NextHandleFunction => (req, res, next) => {
+    const url = (req.url ?? '').split('?')[0]
+    if (url === '/' || url.includes('..')) return next()
+    const folder = url.endsWith('/') ? url : `${url}/`
+    if (!fs.existsSync(path.join(root, decodeURIComponent(folder), 'index.html'))) return next()
+    if (!url.endsWith('/')) {
+      // Like Apache: /overview → /overview/, so the page's relative image paths resolve.
+      res.statusCode = 301
+      res.setHeader('Location', folder)
+      return res.end()
+    }
+    req.url = `${folder}index.html`
+    next()
+  }
+  return {
+    name: 'public-folder-index',
+    configureServer(server) {
+      server.middlewares.use(handler(server.config.publicDir))
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(handler(path.resolve(server.config.root, server.config.build.outDir)))
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -11,6 +42,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    publicFolderIndex(),
     // Bundle analyzer - only in analyze mode
     ...(process.env.ANALYZE ? [visualizer({
       filename: 'dist/stats.html',

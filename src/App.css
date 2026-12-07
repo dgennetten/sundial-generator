@@ -1439,6 +1439,50 @@ body {
   gap: 0.5rem;
 }
 
+/* "Go further" card after the last Basic step: Advanced mode and the /overview/ article */
+.basic-further-icon {
+  flex: 0 0 auto;
+  color: #5a67d8;
+}
+
+.basic-further-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #4a5568;
+}
+
+.basic-further-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.basic-further-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid #5a67d8;
+  border-radius: 8px;
+  background: #eef0fd;
+  color: #4c51bf;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.basic-further-guide:hover {
+  background: #e0e4fb;
+}
+
+.basic-further-guide:focus-visible {
+  outline: 2px solid #5a67d8;
+  outline-offset: 2px;
+}
+
 .assembly-guide {
   display: flex;
   flex-direction: column;
