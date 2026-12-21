@@ -60,7 +60,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   en: {
     subtitle: 'Print a pop-up sundial for your location in a few easy steps.',
     modeBasic: 'Basic', modeAdvanced: 'Advanced', language: 'Language',
-    stepWhere: 'Location', stepStyle: 'Style', stepDates: 'Special Dates', stepPrint: 'Print', stepEnjoy: 'Cut, Fold, and Enjoy!',
+    stepWhere: 'Set your Location', stepStyle: 'Pick a Dial Style', stepDates: 'Add Special Dates', stepPrint: 'Print your Custom Sundial!', stepEnjoy: 'Cut, Fold, and Enjoy!',
     openMap: 'Open Map', customLatLong: 'Custom Lat/Long',
     verticalNote: 'Dial must be oriented vertically.',
     currentHalf: 'Current half-year', otherHalf: 'Other half-year', fullYear: 'Full year',
