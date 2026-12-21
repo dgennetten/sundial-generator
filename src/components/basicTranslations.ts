@@ -84,7 +84,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   es: {
     subtitle: 'Imprime un reloj de sol desplegable para tu ubicación en unos pocos pasos sencillos.',
     modeBasic: 'Básico', modeAdvanced: 'Avanzado', language: 'Idioma',
-    stepWhere: 'Ubicación', stepStyle: 'Estilo', stepDates: 'Fechas especiales', stepPrint: 'Imprimir', stepEnjoy: '¡Recorta, dobla y disfruta!',
+    stepWhere: 'Indica tu ubicación', stepStyle: 'Elige un estilo de reloj', stepDates: 'Añade fechas especiales', stepPrint: '¡Imprime tu reloj de sol personalizado!', stepEnjoy: '¡Recorta, dobla y disfruta!',
     openMap: 'Abrir mapa', customLatLong: 'Lat/Long personalizada',
     verticalNote: 'El reloj debe colocarse en vertical.',
     currentHalf: 'Semestre actual', otherHalf: 'Otro semestre', fullYear: 'Año completo',
@@ -108,7 +108,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   fr: {
     subtitle: 'Imprimez un cadran solaire pop-up pour votre lieu en quelques étapes simples.',
     modeBasic: 'Simple', modeAdvanced: 'Avancé', language: 'Langue',
-    stepWhere: 'Lieu', stepStyle: 'Style', stepDates: 'Dates spéciales', stepPrint: 'Imprimer', stepEnjoy: 'Découpez, pliez et profitez !',
+    stepWhere: 'Indiquez votre lieu', stepStyle: 'Choisissez un style de cadran', stepDates: 'Ajoutez des dates spéciales', stepPrint: 'Imprimez votre cadran solaire personnalisé !', stepEnjoy: 'Découpez, pliez et profitez !',
     openMap: 'Ouvrir la carte', customLatLong: 'Lat/Long personnalisée',
     verticalNote: 'Le cadran doit être orienté verticalement.',
     currentHalf: 'Semestre en cours', otherHalf: 'Autre semestre', fullYear: 'Année complète',
@@ -132,7 +132,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   de: {
     subtitle: 'Drucken Sie in wenigen einfachen Schritten eine Pop-up-Sonnenuhr für Ihren Standort.',
     modeBasic: 'Einfach', modeAdvanced: 'Erweitert', language: 'Sprache',
-    stepWhere: 'Standort', stepStyle: 'Stil', stepDates: 'Besondere Daten', stepPrint: 'Drucken', stepEnjoy: 'Ausschneiden, falten und genießen!',
+    stepWhere: 'Standort festlegen', stepStyle: 'Zifferblatt-Stil wählen', stepDates: 'Besondere Daten hinzufügen', stepPrint: 'Ihre persönliche Sonnenuhr drucken!', stepEnjoy: 'Ausschneiden, falten und genießen!',
     openMap: 'Karte öffnen', customLatLong: 'Eigene Breite/Länge',
     verticalNote: 'Die Sonnenuhr muss senkrecht ausgerichtet werden.',
     currentHalf: 'Aktuelles Halbjahr', otherHalf: 'Anderes Halbjahr', fullYear: 'Ganzes Jahr',
@@ -156,7 +156,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   nl: {
     subtitle: 'Print in een paar eenvoudige stappen een pop-up-zonnewijzer voor jouw locatie.',
     modeBasic: 'Eenvoudig', modeAdvanced: 'Geavanceerd', language: 'Taal',
-    stepWhere: 'Locatie', stepStyle: 'Stijl', stepDates: 'Bijzondere datums', stepPrint: 'Printen', stepEnjoy: 'Knippen, vouwen en genieten!',
+    stepWhere: 'Stel jouw locatie in', stepStyle: 'Kies een wijzerplaatstijl', stepDates: 'Voeg bijzondere datums toe', stepPrint: 'Print jouw eigen zonnewijzer!', stepEnjoy: 'Knippen, vouwen en genieten!',
     openMap: 'Kaart openen', customLatLong: 'Eigen breedte/lengte',
     verticalNote: 'De zonnewijzer moet verticaal worden geplaatst.',
     currentHalf: 'Huidig halfjaar', otherHalf: 'Ander halfjaar', fullYear: 'Heel jaar',
@@ -180,7 +180,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   it: {
     subtitle: 'Stampa una meridiana pop-up per la tua località in pochi semplici passaggi.',
     modeBasic: 'Base', modeAdvanced: 'Avanzato', language: 'Lingua',
-    stepWhere: 'Località', stepStyle: 'Stile', stepDates: 'Date speciali', stepPrint: 'Stampa', stepEnjoy: 'Ritaglia, piega e divertiti!',
+    stepWhere: 'Imposta la tua località', stepStyle: 'Scegli uno stile di quadrante', stepDates: 'Aggiungi date speciali', stepPrint: 'Stampa la tua meridiana personalizzata!', stepEnjoy: 'Ritaglia, piega e divertiti!',
     openMap: 'Apri mappa', customLatLong: 'Lat/Long personalizzata',
     verticalNote: 'La meridiana va posizionata in verticale.',
     currentHalf: 'Semestre attuale', otherHalf: 'Altro semestre', fullYear: 'Anno intero',
@@ -204,7 +204,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   pt: {
     subtitle: 'Imprima um relógio de sol pop-up para o seu local em poucos passos simples.',
     modeBasic: 'Básico', modeAdvanced: 'Avançado', language: 'Idioma',
-    stepWhere: 'Localização', stepStyle: 'Estilo', stepDates: 'Datas especiais', stepPrint: 'Imprimir', stepEnjoy: 'Recorte, dobre e aproveite!',
+    stepWhere: 'Defina o seu local', stepStyle: 'Escolha um estilo de mostrador', stepDates: 'Adicione datas especiais', stepPrint: 'Imprima o seu relógio de sol personalizado!', stepEnjoy: 'Recorte, dobre e aproveite!',
     openMap: 'Abrir mapa', customLatLong: 'Lat/Long personalizada',
     verticalNote: 'O relógio deve ser colocado na vertical.',
     currentHalf: 'Semestre atual', otherHalf: 'Outro semestre', fullYear: 'Ano inteiro',
@@ -228,7 +228,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   zh: {
     subtitle: '只需几个简单步骤，即可为您所在的位置打印一个立体日晷。',
     modeBasic: '基础', modeAdvanced: '高级', language: '语言',
-    stepWhere: '位置', stepStyle: '样式', stepDates: '特别日期', stepPrint: '打印', stepEnjoy: '剪下、折叠，尽情享用！',
+    stepWhere: '设置您的位置', stepStyle: '选择日晷样式', stepDates: '添加特别日期', stepPrint: '打印您的专属日晷！', stepEnjoy: '剪下、折叠，尽情享用！',
     openMap: '打开地图', customLatLong: '自定义经纬度',
     verticalNote: '日晷必须竖直放置。',
     currentHalf: '当前半年', otherHalf: '另一半年', fullYear: '全年',
@@ -252,7 +252,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   ja: {
     subtitle: 'かんたんな数ステップで、お住まいの場所に合わせた飛び出す日時計を印刷できます。',
     modeBasic: 'ベーシック', modeAdvanced: '詳細', language: '言語',
-    stepWhere: '場所', stepStyle: 'スタイル', stepDates: '記念日', stepPrint: '印刷', stepEnjoy: '切って、折って、楽しもう！',
+    stepWhere: '場所を設定', stepStyle: '日時計のスタイルを選ぶ', stepDates: '記念日を追加', stepPrint: 'あなただけの日時計を印刷しよう！', stepEnjoy: '切って、折って、楽しもう！',
     openMap: '地図を開く', customLatLong: 'カスタム緯度/経度',
     verticalNote: '日時計は垂直に立てて設置してください。',
     currentHalf: '今の半年', otherHalf: 'もう半年', fullYear: '1年分',
@@ -276,7 +276,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   ko: {
     subtitle: '몇 가지 간단한 단계로 내 위치에 맞는 팝업 해시계를 인쇄하세요.',
     modeBasic: '기본', modeAdvanced: '고급', language: '언어',
-    stepWhere: '위치', stepStyle: '스타일', stepDates: '특별한 날', stepPrint: '인쇄', stepEnjoy: '자르고, 접고, 즐기세요!',
+    stepWhere: '위치 설정하기', stepStyle: '해시계 스타일 고르기', stepDates: '특별한 날 추가하기', stepPrint: '나만의 해시계를 인쇄하세요!', stepEnjoy: '자르고, 접고, 즐기세요!',
     openMap: '지도 열기', customLatLong: '사용자 지정 위도/경도',
     verticalNote: '해시계는 수직으로 세워야 합니다.',
     currentHalf: '현재 반년', otherHalf: '다른 반년', fullYear: '1년 전체',
@@ -300,7 +300,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   ru: {
     subtitle: 'Распечатайте объёмные солнечные часы для вашего места за несколько простых шагов.',
     modeBasic: 'Простой', modeAdvanced: 'Расширенный', language: 'Язык',
-    stepWhere: 'Местоположение', stepStyle: 'Стиль', stepDates: 'Особые даты', stepPrint: 'Печать', stepEnjoy: 'Вырежьте, сложите и пользуйтесь!',
+    stepWhere: 'Укажите местоположение', stepStyle: 'Выберите стиль циферблата', stepDates: 'Добавьте особые даты', stepPrint: 'Распечатайте свои солнечные часы!', stepEnjoy: 'Вырежьте, сложите и пользуйтесь!',
     openMap: 'Открыть карту', customLatLong: 'Своя широта/долгота',
     verticalNote: 'Часы нужно установить вертикально.',
     currentHalf: 'Текущее полугодие', otherHalf: 'Другое полугодие', fullYear: 'Весь год',
@@ -324,7 +324,7 @@ export const BASIC_STRINGS: Record<Language, BasicStrings> = {
   ar: {
     subtitle: 'اطبع مزولة شمسية منبثقة لموقعك في بضع خطوات سهلة.',
     modeBasic: 'أساسي', modeAdvanced: 'متقدم', language: 'اللغة',
-    stepWhere: 'الموقع', stepStyle: 'النمط', stepDates: 'تواريخ خاصة', stepPrint: 'الطباعة', stepEnjoy: 'قصّ واطوِ واستمتع!',
+    stepWhere: 'حدّد موقعك', stepStyle: 'اختر نمط المزولة', stepDates: 'أضف تواريخ خاصة', stepPrint: 'اطبع مزولتك الشمسية المخصصة!', stepEnjoy: 'قصّ واطوِ واستمتع!',
     openMap: 'افتح الخريطة', customLatLong: 'خط عرض/طول مخصص',
     verticalNote: 'يجب تثبيت المزولة بشكل عمودي.',
     currentHalf: 'نصف السنة الحالي', otherHalf: 'النصف الآخر', fullYear: 'السنة كاملة',
