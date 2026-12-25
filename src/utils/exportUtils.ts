@@ -35,6 +35,7 @@ function buildNetSVGForExport(options: ExportOptions, pageWidthMm: number, pageH
   );
 }
 import { isStaleChunkError, recoverFromStaleChunk } from './staleChunk';
+import { DEFAULT_PAGE_BACKGROUND_COLOR } from './pageBackground';
 import { simplifyNorthPointTransform } from './northPointTransform';
 
 // Re-export types for backward compatibility
@@ -1015,7 +1016,7 @@ async function exportPNG(svgContainer: HTMLElement, options: ExportOptions): Pro
     log.debug(`Container dimensions: ${containerWidth}x${containerHeight}`);
     
     const canvasPromise = html2canvas(tempContainer, {
-      backgroundColor: options.showBackground ? (options.backgroundColor || '#ffffff') : '#ffffff',
+      backgroundColor: options.showBackground ? (options.backgroundColor || DEFAULT_PAGE_BACKGROUND_COLOR) : '#ffffff',
       useCORS: true,
       allowTaint: true,
       logging: false, // Disable html2canvas logging for better performance

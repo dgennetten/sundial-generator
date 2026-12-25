@@ -7,6 +7,7 @@ import { StickyNote } from 'lucide-react';
 import type { LineStyle } from './LineSettings';
 
 import type { PageSize, PageOrientation as Orientation, InclineType, DeclinationType } from '../types';
+import { DEFAULT_PAGE_BACKGROUND_COLOR } from '../utils/pageBackground';
 export type { InclineType, DeclinationType };
 
 /** Compass bearing in degrees (N=0, E=90, S=180, W=270). */
@@ -57,17 +58,17 @@ function declinationOptionsForLatitude(latitude: number): DeclinationType[] {
 // Utility to convert named color to hex
 function colorToHex(color: string): string {
   const ctx = document.createElement('canvas').getContext('2d');
-  if (!ctx) return '#fff8dc';
-  ctx.fillStyle = '#fff8dc'; // fallback
+  if (!ctx) return DEFAULT_PAGE_BACKGROUND_COLOR;
+  ctx.fillStyle = DEFAULT_PAGE_BACKGROUND_COLOR; // fallback
   ctx.fillStyle = color;
   // If the browser accepts the color, ctx.fillStyle will be a hex string
   const computed = ctx.fillStyle;
-  // If the color is not valid, fallback to cornsilk
-  if (computed === '' || computed === undefined) return '#fff8dc';
+  // If the color is not valid, fallback to the default page background
+  if (computed === '' || computed === undefined) return DEFAULT_PAGE_BACKGROUND_COLOR;
   // If already hex, return as is
   if (computed.startsWith('#')) return computed;
   // Otherwise, fallback
-  return '#fff8dc';
+  return DEFAULT_PAGE_BACKGROUND_COLOR;
 }
 
 export type DialShape = 'Rectangle' | 'Oval';
@@ -147,7 +148,7 @@ const PageSettings: React.FC<PageSettingsProps> = ({
   const [borderStyle, setBorderStyle] = useState<string>(borderStyleProp ?? 'default-hairline');
   const [margin, setMargin] = useState<number>(borderMarginProp ? borderMarginProp * 25.4 : 6); // Convert inches to mm
   const [showBackground, setShowBackground] = useState<boolean>(showBackgroundProp ?? true);
-  const [backgroundColor, setBackgroundColor] = useState<string>(backgroundColorProp ?? 'Cornsilk');
+  const [backgroundColor, setBackgroundColor] = useState<string>(backgroundColorProp ?? DEFAULT_PAGE_BACKGROUND_COLOR);
 
   // Sync internal state when props change (for restore functionality)
   // Consolidate multiple useEffect hooks into a single one for better performance
@@ -815,7 +816,7 @@ const PageSettings: React.FC<PageSettingsProps> = ({
                       fontSize: '0.9rem',
                       flex: isMobile ? 1 : 'auto'
                     }}
-                    placeholder="Cornsilk"
+                    placeholder={DEFAULT_PAGE_BACKGROUND_COLOR}
                     title="Enter color name or hex value"
                   />
                   <input

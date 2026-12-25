@@ -13,6 +13,7 @@ import type { LocationDateTime, ShadowFrameUpdater } from '../utils/gnomonShadow
 import { log } from '../utils/logger';
 import { DIAL_LABELS } from './WelcomeDialog';
 import type { Language } from './WelcomeDialog';
+import { DEFAULT_PAGE_BACKGROUND_COLOR } from '../utils/pageBackground';
 
 const pageSizeMap = {
   Letter: { width: 8.5 * 25.4, height: 11 * 25.4 },
@@ -161,7 +162,7 @@ const SundialPreview = React.memo((props: SundialPreviewProps) => {
     gnomonPosition = 0,
     gnomonHorizontalPosition,
     showBackground = true,
-    backgroundColor = 'Cornsilk',
+    backgroundColor = DEFAULT_PAGE_BACKGROUND_COLOR,
     dialTextBlock = '',
     dialTextBlockFontSize = 14,
     dialTextBlockFontFamily = 'sans-serif',

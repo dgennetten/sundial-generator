@@ -304,7 +304,7 @@ const GnomonAssemblyGuide: React.FC<Props> = ({ restartSignal, strings, vertical
             <path d={facePath} />
           </clipPath>
         </defs>
-        <path d={facePath} fill="#fff8dc" />
+        <path d={facePath} fill="#fff1c5" />
         {dial && (
           <g clipPath={`url(#${uid}-face)`} opacity={0.75}>
             <g className="assembly-guide-dial" transform={dial.matrix} dangerouslySetInnerHTML={{ __html: dial.html }} />

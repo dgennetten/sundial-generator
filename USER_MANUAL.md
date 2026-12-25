@@ -207,7 +207,7 @@ Set the margin between the dial content and border:
 ### Background
 
 - **Show Background**: Toggle background color
-- **Background Color**: Choose color (default: Cornsilk)
+- **Background Color**: Choose color (default: #fff1c5)
 
 ---
 
@@ -432,7 +432,7 @@ Enter text with support for:
 ### Background
 
 - **Show Background**: Toggle background color
-- **Background Color**: Choose color (default: Cornsilk)
+- **Background Color**: Choose color (default: #fff1c5)
 
 ---
 

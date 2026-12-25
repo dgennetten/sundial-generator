@@ -31,6 +31,7 @@ import type { DeclinationLine } from './DeclinationLineOptions';
 import { log } from '../utils/logger';
 import { buildGnomonNetSVGString, buildDualDialNetSVGString, computePageMM } from '../utils/gnomonNetUtils';
 import { isTwoPagePopup } from '../types/sundial';
+import { DEFAULT_PAGE_BACKGROUND_COLOR } from '../utils/pageBackground';
 
 
 
@@ -253,7 +254,7 @@ const DesignExport: React.FC<DesignExportProps> = React.memo(({
       
       // Background/Text
       showBackground: showBackground ?? true,
-      backgroundColor: backgroundColor ?? 'Cornsilk',
+      backgroundColor: backgroundColor ?? DEFAULT_PAGE_BACKGROUND_COLOR,
       dialTextBlock: dialTextBlock ?? '',
       dialTextBlockFontSize: dialTextBlockFontSize ?? 14,
       dialTextBlockFontFamily: dialTextBlockFontFamily ?? 'sans-serif',
