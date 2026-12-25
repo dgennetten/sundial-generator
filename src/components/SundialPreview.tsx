@@ -2670,6 +2670,23 @@ const SundialPreview = React.memo((props: SundialPreviewProps) => {
     </text>
   ) : null;
 
+  // Latitude and longitude, numbers only, mirrored into the bottom-right corner in the
+  // same type as the site credit. Same 2-decimal format as the {latitude}/{longitude}
+  // text-block fields. Skipped in group mode — DualDialPreview draws it for the card.
+  const creditLat = typeof originalLatitude === 'number' ? originalLatitude : lat;
+  const coordsCredit = !renderAsGroup && typeof creditLat === 'number' && typeof lng === 'number' ? (
+    <text
+      x={-creditX}
+      y={creditY}
+      fontSize={creditFontSize}
+      fill="black"
+      textAnchor="end"
+      style={{ pointerEvents: 'none', userSelect: 'none', fontFamily }}
+    >
+      {`${creditLat.toFixed(2)}, ${lng.toFixed(2)}`}
+    </text>
+  ) : null;
+
   // --- Text Block Logic ---
   let locationString = locationName || '';
   const displayLat = typeof originalLatitude === 'number' ? originalLatitude : lat;
@@ -2969,6 +2986,7 @@ const SundialPreview = React.memo((props: SundialPreviewProps) => {
           {clippingBoundary}
           {gnomonHeightGuideDots}
           {siteCredit}
+          {coordsCredit}
           {/* Main content group — North-facing dials rotate 180° so noon shadow points up */}
           <g
             transform={`${effectiveDialOrientation === 'North' ? 'rotate(180) ' : ''}scale(${viewBoxScaleFactor})`}
