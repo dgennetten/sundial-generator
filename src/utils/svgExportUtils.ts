@@ -2,6 +2,7 @@
 // Simple SVG export utilities - restored to the original working approach
 
 import { log } from './logger';
+import { DEFAULT_PAGE_BACKGROUND_COLOR } from './pageBackground';
 
 export interface SVGExportOptions {
   pageSize: 'A4' | 'Letter' | '11x17' | '10x15cm Postcard' | 'Custom';
@@ -112,7 +113,7 @@ export function createSVGExport(options: SVGExportOptions): string | null {
   
   // Add background if specified
   if (options.showBackground) {
-    const bgColor = options.backgroundColor || '#ffffff';
+    const bgColor = options.backgroundColor || DEFAULT_PAGE_BACKGROUND_COLOR;
     if (originalViewBox) {
       const [x, y, width, height] = originalViewBox.split(' ').map(Number);
       svgContent += `  <rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${bgColor}"/>\n`;
