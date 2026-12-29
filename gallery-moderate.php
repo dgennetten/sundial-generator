@@ -33,7 +33,7 @@ function gallery_page(string $title, string $bodyHtml, string $accent = '#2563eb
           padding:28px; box-shadow:0 4px 20px rgba(0,0,0,.08); }
   h1 { margin:0 0 8px; font-size:1.35rem; color:$accent; }
   p { line-height:1.55; color:#4b5563; }
-  img.photo { display:block; width:100%; height:auto; border-radius:8px;
+  img.photo, video.photo { display:block; width:100%; height:auto; border-radius:8px;
               border:1px solid #e5e7eb; margin:18px 0; }
   dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0 0 18px; font-size:.92rem; }
   dt { color:#6b7280; } dd { margin:0; }
@@ -88,6 +88,14 @@ if ($photo['status'] !== 'pending') {
 
 $esc     = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 $imgUrl  = GALLERY_UPLOAD_URL_PATH . '/' . $photo['image_path'];
+// A video shows as a playable clip so it can be watched before deciding.
+if (gallery_is_video_file($photo['image_path'])) {
+    $poster    = gallery_poster_src($photo['image_path']);
+    $mediaHtml = '<video class="photo" src="' . $esc($imgUrl) . '" controls muted playsinline preload="metadata"'
+               . ($poster !== null ? ' poster="' . $esc($poster) . '"' : '') . '></video>';
+} else {
+    $mediaHtml = '<img class="photo" src="' . $esc($imgUrl) . '" alt="">';
+}
 $caption = $photo['caption'] !== null && $photo['caption'] !== ''
     ? $esc($photo['caption'])
     : '<em style="color:#9ca3af">(no caption)</em>';
@@ -102,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
     $body = '<h1>' . $esc($heading) . '</h1>'
           . '<p>' . $esc($blurb) . '</p>'
-          . '<img class="photo" src="' . $esc($imgUrl) . '" alt="">'
+          . $mediaHtml
           . '<dl>'
           . '<dt>From</dt><dd>' . $esc($photo['uploader_email']) . '</dd>'
           . '<dt>Caption</dt><dd>' . $caption . '</dd>'
@@ -128,7 +136,7 @@ if ($action === 'approve') {
         'Approved',
         '<h1>Photo approved</h1>'
         . '<p>It is now live in the gallery.</p>'
-        . '<img class="photo" src="' . $esc($imgUrl) . '" alt="">',
+        . $mediaHtml,
         '#16a34a'
     );
 }
@@ -136,10 +144,7 @@ if ($action === 'approve') {
 $db->prepare("UPDATE gallery_photos SET status = 'rejected', moderated_at = NOW() WHERE id = ? AND status = 'pending'")
    ->execute([$id]);
 
-$filePath = GALLERY_UPLOAD_DIR . '/' . basename($photo['image_path']);
-if (is_file($filePath)) {
-    @unlink($filePath);
-}
+gallery_delete_files($photo['image_path']);
 
 gallery_page(
     'Rejected',
