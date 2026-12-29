@@ -135,6 +135,19 @@ endpoints depend on it, so `.htaccess` re-injects it via a mod_rewrite `E=HTTP_A
 rule. `.htaccess` is gitignored but is uploaded by `deploy-sftp.js` (in `phpFiles`) and
 preserved on the server. Without it, every authenticated gallery call returns 401.
 
+**Videos (timelapses):** the gallery also takes MP4, MOV and WebM clips up to 100 MB
+(`GALLERY_MAX_VIDEO_BYTES`). The browser grabs a JPEG still frame (`videoPoster.ts`) and sends it
+with the clip; it is stored beside the video as `<name>.poster.jpg`, so no schema change was
+needed. The type is read from the file extension (`gallery_is_video_file()`), and `.mov` is
+stored as `.mp4` (same container; browsers play H.264 either way). The grid shows the poster with
+a Video badge, and the lightbox plays the clip muted and looped while it's the current slide. The
+moderator email attaches the poster rather than the video. Clips aren't re-encoded (no ffmpeg on
+the host), so an HEVC iPhone clip may not play in every browser; H.264 MP4 is the safe format.
+
+**Dreamhost gotcha — PHP upload size:** PHP's `upload_max_filesize` and `post_max_size` must be
+at least as large as the biggest clip, or the upload fails before `gallery-upload.php` runs
+(it reports "That video is too large."). On Dreamhost they're set in `~/.php/<version>/phprc`.
+
 Images are stored in `gallery-uploads/` on the server with random filenames. That directory is
 preserved by `deploy-sftp.js` and is **not** in git — there is no backup other than the server.
 
