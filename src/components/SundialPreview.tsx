@@ -13,6 +13,7 @@ import type { LocationDateTime, ShadowFrameUpdater } from '../utils/gnomonShadow
 import { log } from '../utils/logger';
 import { DIAL_LABELS } from './WelcomeDialog';
 import type { Language } from './WelcomeDialog';
+import { DEFAULT_PAGE_BACKGROUND_COLOR } from '../utils/pageBackground';
 
 const pageSizeMap = {
   Letter: { width: 8.5 * 25.4, height: 11 * 25.4 },
@@ -161,7 +162,7 @@ const SundialPreview = React.memo((props: SundialPreviewProps) => {
     gnomonPosition = 0,
     gnomonHorizontalPosition,
     showBackground = true,
-    backgroundColor = 'Cornsilk',
+    backgroundColor = DEFAULT_PAGE_BACKGROUND_COLOR,
     dialTextBlock = '',
     dialTextBlockFontSize = 14,
     dialTextBlockFontFamily = 'sans-serif',
@@ -2669,6 +2670,23 @@ const SundialPreview = React.memo((props: SundialPreviewProps) => {
     </text>
   ) : null;
 
+  // Latitude and longitude, numbers only, mirrored into the bottom-right corner in the
+  // same type as the site credit. Same 2-decimal format as the {latitude}/{longitude}
+  // text-block fields. Skipped in group mode — DualDialPreview draws it for the card.
+  const creditLat = typeof originalLatitude === 'number' ? originalLatitude : lat;
+  const coordsCredit = !renderAsGroup && typeof creditLat === 'number' && typeof lng === 'number' ? (
+    <text
+      x={-creditX}
+      y={creditY}
+      fontSize={creditFontSize}
+      fill="black"
+      textAnchor="end"
+      style={{ pointerEvents: 'none', userSelect: 'none', fontFamily }}
+    >
+      {`${creditLat.toFixed(2)}, ${lng.toFixed(2)}`}
+    </text>
+  ) : null;
+
   // --- Text Block Logic ---
   let locationString = locationName || '';
   const displayLat = typeof originalLatitude === 'number' ? originalLatitude : lat;
@@ -2968,6 +2986,7 @@ const SundialPreview = React.memo((props: SundialPreviewProps) => {
           {clippingBoundary}
           {gnomonHeightGuideDots}
           {siteCredit}
+          {coordsCredit}
           {/* Main content group — North-facing dials rotate 180° so noon shadow points up */}
           <g
             transform={`${effectiveDialOrientation === 'North' ? 'rotate(180) ' : ''}scale(${viewBoxScaleFactor})`}

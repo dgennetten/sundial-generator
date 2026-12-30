@@ -1,6 +1,6 @@
 // src/components/gallery/PhotoGallery.tsx
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { X, Upload, Expand, Loader2, Camera, LogOut, Trash2 } from 'lucide-react';
+import { X, Upload, Expand, Loader2, Camera, LogOut, Trash2, Play } from 'lucide-react';
 import Lightbox from 'yet-another-react-lightbox';
 import Fullscreen from 'yet-another-react-lightbox/plugins/fullscreen';
 // NOTE: the lightbox stylesheet is imported eagerly in main.tsx, not here — see
@@ -18,6 +18,9 @@ declare module 'yet-another-react-lightbox' {
   interface SlideImage {
     galleryCaption?: string | null;
     galleryPending?: boolean;
+    /** Set for a video slide; `src` then holds its poster frame (or the clip). */
+    galleryVideoSrc?: string;
+    galleryPoster?: string;
   }
 }
 
@@ -31,6 +34,52 @@ type GallerySlide = {
   alt?: string;
   galleryCaption?: string | null;
   galleryPending?: boolean;
+  galleryVideoSrc?: string;
+  galleryPoster?: string;
+  width?: number;
+  height?: number;
+};
+
+/**
+ * A video in the lightbox. Timelapses are short and silent, so it plays muted
+ * and on a loop while it's the current slide, and pauses when you move on.
+ */
+const SlideVideo: React.FC<{
+  slide: GallerySlide;
+  active: boolean;
+  onAspect: (aspect: number) => void;
+}> = ({ slide, active, onAspect }) => {
+  const ref = React.useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (active) {
+      // Autoplay can still be refused (e.g. data saver); the controls remain.
+      void video.play().catch(() => undefined);
+    } else {
+      video.pause();
+    }
+  }, [active]);
+
+  return (
+    <video
+      ref={ref}
+      src={slide.galleryVideoSrc}
+      poster={slide.galleryPoster}
+      aria-label={slide.alt || undefined}
+      controls
+      muted
+      loop
+      playsInline
+      preload={active ? 'auto' : 'metadata'}
+      onLoadedMetadata={e => {
+        const v = e.currentTarget;
+        if (v.videoWidth && v.videoHeight) onAspect(v.videoWidth / v.videoHeight);
+      }}
+      style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+    />
+  );
 };
 
 /**
@@ -87,23 +136,29 @@ const PhotoSlide: React.FC<{
   slide: GallerySlide;
   rect: { width: number; height: number };
   pendingLabel: string;
-}> = ({ slide, rect, pendingLabel }) => {
-  const [imageAspect, setImageAspect] = useState<number | null>(null);
+  active: boolean;
+}> = ({ slide, rect, pendingLabel, active }) => {
+  const isVideo = !!slide.galleryVideoSrc;
+  const knownAspect = slide.width && slide.height ? slide.width / slide.height : null;
+  const [imageAspect, setImageAspect] = useState<number | null>(knownAspect);
   const src = slide.src;
 
   useEffect(() => {
-    if (!src) return;
+    // A video reports its own size once its metadata loads.
+    if (!src || isVideo) return;
     setImageAspect(null);
     const img = new Image();
     img.onload = () => setImageAspect(img.naturalWidth / img.naturalHeight);
     img.src = src;
-  }, [src]);
+  }, [src, isVideo]);
 
   const containerAspect = rect.width / rect.height;
   const hasText = !!(slide.galleryCaption || slide.galleryPending);
   const textBeside = hasText && imageAspect !== null && imageAspect < 1 && containerAspect > 1;
 
-  const image = (
+  const image = isVideo ? (
+    <SlideVideo slide={slide} active={active} onAspect={setImageAspect} />
+  ) : (
     <img src={src} alt={slide.alt ?? ''} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
   );
 
@@ -126,6 +181,14 @@ const PhotoSlide: React.FC<{
       {hasText && <CaptionPanel slide={slide} beside={false} pendingLabel={pendingLabel} />}
     </div>
   );
+};
+
+const tileMediaStyle: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+  transition: 'transform 0.5s',
+  display: 'block',
 };
 
 const headerButtonStyle: React.CSSProperties = {
@@ -239,12 +302,20 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ language, onClose }) => {
   // ‹ › navigation buttons appear dead.
   const slides: GallerySlide[] = useMemo(
     () =>
-      photos.map(p => ({
-        src: galleryImageUrl(p.image_src),
-        alt: p.caption ?? '',
-        galleryCaption: p.caption,
-        galleryPending: p.status === 'pending',
-      })),
+      photos.map(p => {
+        const isVideo = p.media_type === 'video';
+        const poster = p.poster_src ? galleryImageUrl(p.poster_src) : undefined;
+        return {
+          src: isVideo ? poster ?? galleryImageUrl(p.image_src) : galleryImageUrl(p.image_src),
+          alt: p.caption ?? '',
+          galleryCaption: p.caption,
+          galleryPending: p.status === 'pending',
+          galleryVideoSrc: isVideo ? galleryImageUrl(p.image_src) : undefined,
+          galleryPoster: poster,
+          width: p.width ?? undefined,
+          height: p.height ?? undefined,
+        };
+      }),
     [photos],
   );
 
@@ -414,26 +485,65 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ language, onClose }) => {
                       marginBottom: '8px',
                     }}
                     onMouseEnter={e => {
-                      const img = e.currentTarget.querySelector('img');
-                      if (img) img.style.transform = 'scale(1.05)';
+                      const media = e.currentTarget.querySelector<HTMLElement>('img, video');
+                      if (media) media.style.transform = 'scale(1.05)';
                     }}
                     onMouseLeave={e => {
-                      const img = e.currentTarget.querySelector('img');
-                      if (img) img.style.transform = 'scale(1)';
+                      const media = e.currentTarget.querySelector<HTMLElement>('img, video');
+                      if (media) media.style.transform = 'scale(1)';
                     }}
                   >
-                    <img
-                      src={galleryImageUrl(photo.image_src)}
-                      alt={photo.caption ?? ''}
-                      loading="lazy"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        transition: 'transform 0.5s',
-                        display: 'block',
-                      }}
-                    />
+                    {photo.media_type === 'video' && !photo.poster_src ? (
+                      // No still frame was captured: let the browser show the
+                      // clip's first frame without downloading the whole file.
+                      <video
+                        src={galleryImageUrl(photo.image_src)}
+                        aria-label={photo.caption ?? t.videoBadge}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        style={tileMediaStyle}
+                      />
+                    ) : (
+                      <img
+                        src={galleryImageUrl(
+                          photo.media_type === 'video' && photo.poster_src ? photo.poster_src : photo.image_src,
+                        )}
+                        alt={photo.caption ?? ''}
+                        loading="lazy"
+                        style={tileMediaStyle}
+                      />
+                    )}
+                    {photo.media_type === 'video' && (
+                      <span
+                        aria-hidden
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          pointerEvents: 'none',
+                        }}
+                      >
+                        <span
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '7px 12px',
+                            borderRadius: '999px',
+                            background: 'rgba(0,0,0,0.55)',
+                            color: '#fff',
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                          }}
+                        >
+                          <Play size={14} fill="#fff" />
+                          {t.videoBadge}
+                        </span>
+                      </span>
+                    )}
                     {photo.status === 'pending' && (
                       <span
                         style={{
@@ -538,8 +648,13 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ language, onClose }) => {
         // Must clear the gallery shell (10020) and its child modals (10030).
         styles={{ root: { '--yarl__portal_zindex': 10040 } }}
         render={{
-          slide: ({ slide, rect }) => (
-            <PhotoSlide slide={slide as GallerySlide} rect={rect} pendingLabel={t.pendingBadge} />
+          slide: ({ slide, rect, offset }) => (
+            <PhotoSlide
+              slide={slide as GallerySlide}
+              rect={rect}
+              pendingLabel={t.pendingBadge}
+              active={offset === 0}
+            />
           ),
         }}
       />

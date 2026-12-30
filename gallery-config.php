@@ -28,6 +28,79 @@ define('GALLERY_MAX_UPLOAD_BYTES', 12 * 1024 * 1024); // 12 MB
 define('GALLERY_MAX_DIMENSION', 2000);                // longest edge, px
 define('GALLERY_MAX_PENDING_PER_USER', 5);
 define('GALLERY_CAPTION_MAX_LENGTH', 500);
+// Timelapse / video clips. PHP's own upload_max_filesize and post_max_size on
+// the host must be at least this large too, or big clips fail before PHP runs.
+define('GALLERY_MAX_VIDEO_BYTES', 100 * 1024 * 1024); // 100 MB
+define('GALLERY_VIDEO_EXTENSIONS', ['mp4', 'webm']);
+
+/** True when a stored gallery filename is a video clip rather than an image. */
+function gallery_is_video_file(string $filename): bool {
+    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    return in_array($ext, GALLERY_VIDEO_EXTENSIONS, true);
+}
+
+/**
+ * A video's still frame lives beside it: abc123.mp4 → abc123.poster.jpg.
+ * Keeping it a naming convention means no schema change is needed.
+ */
+function gallery_poster_filename(string $videoFilename): string {
+    return pathinfo($videoFilename, PATHINFO_FILENAME) . '.poster.jpg';
+}
+
+/** Server-relative poster URL for a video, or null when none was uploaded. */
+function gallery_poster_src(string $videoFilename): ?string {
+    $poster = gallery_poster_filename(basename($videoFilename));
+    return is_file(GALLERY_UPLOAD_DIR . '/' . $poster) ? GALLERY_UPLOAD_URL_PATH . '/' . $poster : null;
+}
+
+/**
+ * Sniffs a video's container from its first bytes, ignoring the file name and
+ * the client-declared type. Returns the extension to store it under, or null.
+ * QuickTime (.mov) shares MP4's ISO base media layout, and browsers play an
+ * H.264 .mov fine once it's served as video/mp4, so it is stored as .mp4.
+ */
+function gallery_detect_video(string $path): ?string {
+    $fh = @fopen($path, 'rb');
+    if (!$fh) {
+        return null;
+    }
+    $head = (string) fread($fh, 12);
+    fclose($fh);
+    if (strlen($head) < 12) {
+        return null;
+    }
+    if (substr($head, 0, 4) === "\x1A\x45\xDF\xA3") {
+        return 'webm';
+    }
+    if (substr($head, 4, 4) === 'ftyp') {
+        // HEIC and AVIF stills use the same box layout; they aren't videos.
+        $brand = substr($head, 8, 4);
+        if (in_array($brand, ['heic', 'heix', 'heim', 'heis', 'mif1', 'msf1', 'avif', 'avis'], true)) {
+            return null;
+        }
+        return 'mp4';
+    }
+    // Some cameras write QuickTime files without a leading ftyp box.
+    if (in_array(substr($head, 4, 4), ['moov', 'mdat', 'wide', 'free', 'skip'], true)) {
+        return 'mp4';
+    }
+    return null;
+}
+
+/** Deletes a gallery file and, for a video, its poster frame. */
+function gallery_delete_files(string $filename): void {
+    $name = basename($filename);
+    $path = GALLERY_UPLOAD_DIR . '/' . $name;
+    if (is_file($path)) {
+        @unlink($path);
+    }
+    if (gallery_is_video_file($name)) {
+        $poster = GALLERY_UPLOAD_DIR . '/' . gallery_poster_filename($name);
+        if (is_file($poster)) {
+            @unlink($poster);
+        }
+    }
+}
 
 function gallery_db(): PDO {
     static $pdo = null;

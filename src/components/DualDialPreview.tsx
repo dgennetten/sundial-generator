@@ -232,6 +232,17 @@ const DualDialPreview: React.FC<DualDialPreviewProps> = ({
             >
               PrecisionSundial.com
             </text>
+            {/* Latitude and longitude, numbers only, in the bottom-right corner in the same type */}
+            <text
+              x={innerX + innerW - creditPad}
+              y={innerY + innerH - creditPad}
+              fontSize={creditFontSize}
+              fill="black"
+              textAnchor="end"
+              style={{ pointerEvents: 'none', userSelect: 'none', fontFamily: config.fontFamily ?? 'sans-serif' }}
+            >
+              {`${geoLat.toFixed(2)}, ${config.lng.toFixed(2)}`}
+            </text>
           </g>
         </svg>
       </div>

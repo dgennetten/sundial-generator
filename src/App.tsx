@@ -61,6 +61,7 @@ import { getAdminPinLimit, getTourShadowVisible, loadGlobalAdminSettings } from 
 import type { SundialPrint } from './types/sundial';
 import { log } from './utils/logger';
 import { getControlsScrollerElement } from './utils/controlsScroller';
+import { DEFAULT_PAGE_BACKGROUND_COLOR } from './utils/pageBackground';
 
 
 const DEFAULT_DIAL_TEXTBLOCK = `**{location}**\n{latitude-label}: {latitude}, {longitude-label}: {longitude}\n{half-year}\n*{incline}{decline}*\n*{gnomon}*\n[red]**{today}**`;
@@ -332,7 +333,7 @@ const App: React.FC = () => {
   const [gnomonPositionMode, setGnomonPositionMode] = useState<'auto' | 'manual'>('auto');
   const [gnomonHorizontalPosition, setGnomonHorizontalPosition] = useState<number | undefined>(undefined);
   const [showBackground, setShowBackground] = useState<boolean>(true);
-  const [backgroundColor, setBackgroundColor] = useState<string>('Cornsilk');
+  const [backgroundColor, setBackgroundColor] = useState<string>(DEFAULT_PAGE_BACKGROUND_COLOR);
   const [dialTextBlock, setDialTextBlock] = useState<string>(DEFAULT_DIAL_TEXTBLOCK);
   const [dialTextBlockFontSize, setDialTextBlockFontSize] = useState<number>(pageSize === '10x15cm Postcard' ? 8 : 14);
   const [dialTextBlockFontFamily, setDialTextBlockFontFamily] = useState<string>(fontFamily);
@@ -1005,7 +1006,7 @@ const App: React.FC = () => {
     // Background/Text — restore deterministically so a prior dial's background
     // never bleeds through when this config omits the field (e.g. World Tour).
     setShowBackground(config.showBackground !== undefined ? config.showBackground : true);
-    setBackgroundColor(config.backgroundColor !== undefined ? config.backgroundColor : 'Cornsilk');
+    setBackgroundColor(config.backgroundColor !== undefined ? config.backgroundColor : DEFAULT_PAGE_BACKGROUND_COLOR);
     if (config.dialTextBlock !== undefined) setDialTextBlock(config.dialTextBlock);
     if (config.dialTextBlockFontSize !== undefined) setDialTextBlockFontSize(config.dialTextBlockFontSize);
     if (config.dialTextBlockFontFamily !== undefined) setDialTextBlockFontFamily(config.dialTextBlockFontFamily);
@@ -1034,7 +1035,7 @@ const App: React.FC = () => {
     // otherwise a prior stop's settings (background, quarter-hour lines, line styles)
     // bleed through onto every following legacy dial during the World Tour.
     setShowBackground(true);
-    setBackgroundColor('Cornsilk');
+    setBackgroundColor(DEFAULT_PAGE_BACKGROUND_COLOR);
     setHourlineIntervals(loadHourlineIntervals());
     setLineStyles(loadLineStyles());
     setDeclinationLines(loadDeclinationLines());
@@ -1139,7 +1140,7 @@ const App: React.FC = () => {
     setBorderStyle('default-hairline');
     setBorderMargin(0.236);
     setShowBackground(true);
-    setBackgroundColor('Cornsilk');
+    setBackgroundColor(DEFAULT_PAGE_BACKGROUND_COLOR);
     setStartHour(5);
     setStopHour(19);
     setUse24Hour(false);
@@ -1174,7 +1175,7 @@ const App: React.FC = () => {
       && (pageSize === 'Letter' || pageSize === 'A4' || pageSize === '10x15cm Postcard')
       && dialShape === 'Rectangle'
       && borderStyle === 'default-hairline'
-      && showBackground && backgroundColor === 'Cornsilk'
+      && showBackground && backgroundColor === DEFAULT_PAGE_BACKGROUND_COLOR
       && startHour === 5 && stopHour === 19 && !use24Hour
       && sundialNotesMode === 'northPoint'
       && hourlineDateRange === basicStyleRange(basicStyle, latitude)

@@ -12,7 +12,7 @@ export const GALLERY_ORIGIN =
 
 export const galleryUrl = (path: string): string => `${GALLERY_ORIGIN}${path}`;
 
-/** Resolves a server-relative image path against the API origin. */
+/** Resolves a server-relative image or video path against the API origin. */
 export const galleryImageUrl = (imageSrc: string): string =>
   imageSrc.startsWith('http') ? imageSrc : `${GALLERY_ORIGIN}${imageSrc}`;
 
@@ -66,18 +66,39 @@ export class GalleryNetworkError extends Error {
 }
 
 const UPLOAD_TIMEOUT_MS = 60_000;
+// A timelapse can be tens of MB, which takes minutes on a slow uplink.
+const VIDEO_UPLOAD_TIMEOUT_MS = 15 * 60_000;
+
+/** Extra fields sent with a video: its still frame and pixel size. */
+export interface GalleryVideoExtras {
+  poster?: File | null;
+  width?: number | null;
+  height?: number | null;
+}
+
+export const isGalleryVideoFile = (file: File): boolean => file.type.startsWith('video/');
 
 export async function uploadGalleryPhoto(
   file: File,
   caption: string,
   token: string,
+  video?: GalleryVideoExtras,
 ): Promise<GalleryPhoto> {
+  const isVideo = isGalleryVideoFile(file);
   const form = new FormData();
-  form.append('image', file);
+  form.append(isVideo ? 'video' : 'image', file);
   form.append('caption', caption);
+  if (isVideo && video) {
+    if (video.poster) form.append('poster', video.poster);
+    if (video.width) form.append('width', String(video.width));
+    if (video.height) form.append('height', String(video.height));
+  }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
+  const timer = setTimeout(
+    () => controller.abort(),
+    isVideo ? VIDEO_UPLOAD_TIMEOUT_MS : UPLOAD_TIMEOUT_MS,
+  );
 
   let res: Response;
   try {

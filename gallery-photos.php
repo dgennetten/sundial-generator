@@ -66,6 +66,9 @@ foreach ($photos as &$photo) {
     $photo['width']     = $photo['width'] !== null ? (int) $photo['width'] : null;
     $photo['height']    = $photo['height'] !== null ? (int) $photo['height'] : null;
     $photo['image_src'] = GALLERY_UPLOAD_URL_PATH . '/' . $photo['image_path'];
+    $isVideo = gallery_is_video_file($photo['image_path']);
+    $photo['media_type'] = $isVideo ? 'video' : 'image';
+    $photo['poster_src'] = $isVideo ? gallery_poster_src($photo['image_path']) : null;
     // Don't leak the owner's identity or the on-disk filename to the client.
     unset($photo['image_path'], $photo['user_id']);
 }

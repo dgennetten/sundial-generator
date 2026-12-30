@@ -41,11 +41,8 @@ if (!$isOwner && !$isModerator) {
 
 $db->prepare('DELETE FROM gallery_photos WHERE id = ?')->execute([$id]);
 
-// Remove the file after the row is gone. basename() guards against any stray
-// path separators in the stored name.
-$filePath = GALLERY_UPLOAD_DIR . '/' . basename($photo['image_path']);
-if (is_file($filePath)) {
-    @unlink($filePath);
-}
+// Remove the file (and a video's poster frame) after the row is gone.
+// gallery_delete_files() basename()s the stored name against stray separators.
+gallery_delete_files($photo['image_path']);
 
 gallery_json(['success' => true, 'deleted' => $id]);

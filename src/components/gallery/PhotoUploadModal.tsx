@@ -3,13 +3,18 @@ import React, { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X, Loader2, ImagePlus, CheckCircle2 } from 'lucide-react';
 import type { Language } from '../WelcomeDialog';
 import type { GalleryPhoto } from '../../types/gallery';
-import { uploadGalleryPhoto, GalleryNetworkError } from '../../services/galleryApi';
+import { uploadGalleryPhoto, GalleryNetworkError, isGalleryVideoFile } from '../../services/galleryApi';
 import { prepareImageForUpload } from './imageResize';
+import { captureVideoPoster } from './videoPoster';
 import {
   galleryTranslations,
   GALLERY_ALLOWED_TYPES,
   GALLERY_MAX_UPLOAD_BYTES,
+  GALLERY_VIDEO_TYPES,
+  GALLERY_MAX_VIDEO_BYTES,
 } from './galleryTranslations';
+
+const ACCEPTED_TYPES = [...GALLERY_ALLOWED_TYPES, ...GALLERY_VIDEO_TYPES];
 
 interface PhotoUploadModalProps {
   language: Language;
@@ -27,6 +32,16 @@ const labelStyle: React.CSSProperties = {
   textTransform: 'uppercase',
   letterSpacing: '0.05em',
   marginBottom: '6px',
+};
+
+const previewStyle: React.CSSProperties = {
+  display: 'block',
+  width: '100%',
+  maxHeight: '260px',
+  objectFit: 'contain',
+  background: '#f3f4f6',
+  borderRadius: '8px',
+  border: '1px solid #e5e7eb',
 };
 
 const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
@@ -74,13 +89,14 @@ const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
     if (!selected) return;
     setError('');
 
-    if (!GALLERY_ALLOWED_TYPES.includes(selected.type)) {
+    if (!ACCEPTED_TYPES.includes(selected.type)) {
       setError(t.fileWrongType);
       setFile(null);
       return;
     }
-    if (selected.size > GALLERY_MAX_UPLOAD_BYTES) {
-      setError(t.fileTooLarge);
+    const isVideo = isGalleryVideoFile(selected);
+    if (selected.size > (isVideo ? GALLERY_MAX_VIDEO_BYTES : GALLERY_MAX_UPLOAD_BYTES)) {
+      setError(isVideo ? t.videoTooLarge : t.fileTooLarge);
       setFile(null);
       return;
     }
@@ -93,13 +109,20 @@ const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
     setError('');
     setUploading(true);
     try {
-      // Shrink full-resolution phone photos before sending so the upload is
-      // small and fast; falls back to the original file on any failure.
       setPreparing(true);
-      const prepared = await prepareImageForUpload(file);
-      setPreparing(false);
-
-      const photo = await uploadGalleryPhoto(prepared, caption.trim(), token);
+      let photo: GalleryPhoto;
+      if (isGalleryVideoFile(file)) {
+        // Videos go up as-is, with a still frame for the grid tile.
+        const extras = await captureVideoPoster(file);
+        setPreparing(false);
+        photo = await uploadGalleryPhoto(file, caption.trim(), token, extras);
+      } else {
+        // Shrink full-resolution phone photos before sending so the upload is
+        // small and fast; falls back to the original file on any failure.
+        const prepared = await prepareImageForUpload(file);
+        setPreparing(false);
+        photo = await uploadGalleryPhoto(prepared, caption.trim(), token);
+      }
       onUploaded(photo);
       setDoneStatus(photo.status);
       setDone(true);
@@ -210,26 +233,25 @@ const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept={GALLERY_ALLOWED_TYPES.join(',')}
+              accept={ACCEPTED_TYPES.join(',')}
               onChange={handleFileChange}
               style={{ display: 'none' }}
             />
 
-            {previewUrl ? (
+            {previewUrl && file ? (
               <div>
-                <img
-                  src={previewUrl}
-                  alt=""
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    maxHeight: '260px',
-                    objectFit: 'contain',
-                    background: '#f3f4f6',
-                    borderRadius: '8px',
-                    border: '1px solid #e5e7eb',
-                  }}
-                />
+                {isGalleryVideoFile(file) ? (
+                  <video
+                    src={previewUrl}
+                    controls
+                    muted
+                    playsInline
+                    preload="metadata"
+                    style={previewStyle}
+                  />
+                ) : (
+                  <img src={previewUrl} alt="" style={previewStyle} />
+                )}
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -357,7 +379,11 @@ const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
                 }}
               >
                 {uploading && <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />}
-                {uploading ? (preparing ? t.preparing : t.uploading) : t.submit}
+                {uploading
+                  ? preparing
+                    ? file && isGalleryVideoFile(file) ? t.preparingVideo : t.preparing
+                    : t.uploading
+                  : t.submit}
               </button>
             </div>
           </form>
