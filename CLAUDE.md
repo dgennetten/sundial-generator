@@ -79,6 +79,15 @@ Copy `.env.example` to `.env.local` and fill in real values. `.env.local` is git
 
 ## Deployment
 
+**From GitHub (no laptop needed):** `.github/workflows/deploy.yml` builds, tests and deploys when
+started by hand (Actions tab or `POST /repos/dgennetten/sundial-generator/actions/workflows/deploy.yml/dispatches`
+with `ref: main`). It checks live files against a saved manifest, backs up, swaps files in with
+`index.html` last, verifies over SSH and HTTPS plus headless Chrome, and rolls back on failure.
+Setup, secrets and inputs: `docs/GITHUB_DEPLOY.md`. A laptop deploy in between makes the next
+GitHub deploy stop until it is rerun with `force`.
+
+**From the laptop:**
+
 ```bash
 npm run deploy-sftp              # Node SFTP upload script (build first)
 npm run build-and-deploy         # PowerShell build + deploy script

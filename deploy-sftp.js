@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 import { DEPLOY_REMOTE_ROOT } from './deploy-remote-path.js';
+import { PHP_FILES, PRESERVE_ON_SERVER } from './deploy-files.js';
 
 // Parse env files directly — bypasses dotenv/Windows env conflicts.
 // Handles both UTF-8 and UTF-16 LE (with or without BOM) since Windows
@@ -53,16 +54,7 @@ if (!config.host || !config.username || !config.password) {
 }
 
 const localPath = path.join(__dirname, 'dist');
-const phpFiles = [
-  'export-logger.php', 'feedback.php', 'feedback-config.php', 'feedback-optin.php',
-  'feedback-followup-cron.php', 'feedback-followup.php',
-  '.htaccess', 'email-config.php', 'sundial-prints-api.php',
-  'sundial-settings-api.php',
-  // Photo gallery API
-  'gallery-config.php', 'gallery-auth.php', 'gallery-request-otp.php', 'gallery-verify-otp.php',
-  'gallery-session.php', 'gallery-photos.php', 'gallery-upload.php', 'gallery-moderate.php',
-  'gallery-delete.php',
-]; // PHP and config files to deploy alongside the app
+const phpFiles = PHP_FILES; // PHP and config files to deploy alongside the app (see deploy-files.js)
 const docsPath = path.join(__dirname, 'public', 'docs'); // Documents directory
 
 console.log('🚀 Starting SFTP deployment...');
@@ -185,9 +177,8 @@ async function deployWithSFTP() {
       console.log('📁 Directory is empty or newly created');
     }
 
-    // Files/directories to preserve on the server during cleanup.
-    // gallery-uploads holds user-submitted photos — deleting it would destroy them.
-    const preserveOnServer = new Set(['.', '..', 'docs', 'config.php', 'notify.php', 'client-snippet-php.js', 'email-config.php', 'db-config.php', 'gallery-uploads', '.htaccess', 'logs']);
+    // Files/directories to preserve on the server during cleanup (see deploy-files.js).
+    const preserveOnServer = PRESERVE_ON_SERVER;
 
     // Delete existing files (except preserved files)
     for (const file of existingFiles) {
