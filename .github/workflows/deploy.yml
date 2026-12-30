@@ -1,0 +1,121 @@
+# Deploys PrecisionSundial.com to DreamHost, only when someone starts it by hand
+# (Actions tab > "Deploy to PrecisionSundial.com" > Run workflow, or the GitHub API).
+# Nothing here runs on push or on pull requests.
+#
+# Setup and the secrets it needs: docs/GITHUB_DEPLOY.md
+# What the deploy checks and how it rolls back: scripts/ci-deploy.mjs
+#
+# This repository is public, so this workflow's logs and artifacts are public too.
+# The deploy script prints no host name, login or server-only file contents.
+
+name: Deploy to PrecisionSundial.com
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Deploy the selected branch, or roll back the most recent deploy
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      dry_run:
+        description: Dry run (check everything, change nothing on the server)
+        type: boolean
+        default: false
+      first_run:
+        description: First run (no saved manifest yet; checks live files against git instead)
+        type: boolean
+        default: false
+      force:
+        description: Force (go ahead even though live files changed since the last deploy)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: precisionsundial-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: ${{ inputs.action }}${{ inputs.dry_run && ' (dry run)' || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_VERSION: 1.66.1
+    steps:
+      - name: Only deploy from main
+        if: ${{ inputs.action == 'deploy' && !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Real deploys run from main only. Pick main, or tick dry run to check another branch."
+          exit 1
+
+      - name: Check out (full history, for the first-run check against git)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the tests
+        if: ${{ inputs.action == 'deploy' }}
+        run: npm run test:run
+
+      - name: Build
+        if: ${{ inputs.action == 'deploy' }}
+        run: npm run build
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+
+      - name: PHP syntax check
+        if: ${{ inputs.action == 'deploy' }}
+        run: |
+          php --version | head -1
+          for f in *.php; do php -l "$f" > /dev/null || { echo "::error::php -l failed for $f"; exit 1; }; done
+          echo "All PHP files pass php -l."
+
+      - name: Install headless Chrome for the smoke test
+        if: ${{ inputs.action == 'deploy' }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: ${{ inputs.action == 'rollback' && 'Roll back' || 'Deploy' }}
+        run: node scripts/ci-deploy.mjs
+        env:
+          DEPLOY_ACTION: ${{ inputs.action }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          FIRST_RUN: ${{ inputs.first_run }}
+          FORCE: ${{ inputs.force }}
+          SSH_HOST: ${{ secrets.SUNDIAL_SSH_HOST }}
+          SSH_PORT: ${{ secrets.SUNDIAL_SSH_PORT }}
+          SSH_USER: ${{ secrets.SUNDIAL_SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SUNDIAL_SSH_KEY }}
+          SSH_PASSWORD: ${{ secrets.SUNDIAL_SSH_PASSWORD }}
+          SSH_HOST_FINGERPRINT: ${{ secrets.SUNDIAL_SSH_HOST_FINGERPRINT }}
+          SITE_URL: https://precisionsundial.com
+          SMOKE_TEST: ${{ inputs.action == 'deploy' && '1' || '0' }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
+          SMOKE_SCREENSHOT: ${{ runner.temp }}/after-deploy.png
+          DEPLOY_REPORT: ${{ runner.temp }}/deploy-report.json
+
+      - name: Keep the deploy report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-report-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/deploy-report.json
+            ${{ runner.temp }}/after-deploy.png
+          if-no-files-found: ignore
+          retention-days: 30
