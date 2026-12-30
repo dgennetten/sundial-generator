@@ -76,7 +76,7 @@ const CORRECTIONS: {
   {
     key: 'mysteryError',
     label: 'Mystery Error',
-    description: 'What un-corrected source of error is not yet addressed in today\'s dials or software? It\'s a larger error than Refraction. Sometimes much larger. See my 2027 NASS Presentation and accompanying Compendium paper.',
+    description: "What uncorrected source of error is not yet addressed in today's dials or software? It's a larger error than Refraction: about ten times larger through most of the day, with Refraction ahead only in the last few degrees above the horizon. On a nodus dial's date lines it is sometimes much larger, nearly a week near the winter solstice. Revealed in my 2027 NASS presentation and the accompanying August 2027 Compendium paper.",
     group: 'notYetCorrected',
     implemented: false,
   },
